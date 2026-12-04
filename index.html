@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kantong Hitung Penjumlahan 1-20 | SLBN 1 Bulukumba</title>
+  <style>
+    :root {
+      --bg-grad-1: #e0f2fe;
+      --bg-grad-2: #fef9c3;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --secondary: #f59e0b;
+      --secondary-dark: #d97706;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+      --shadow-btn: 0 6px 0 rgba(15, 23, 42, 0.22);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 16:9 Responsive Stage Container */
+    #app-stage {
+      width: 100vw;
+      height: 56.25vw; /* 16:9 */
+      max-height: 100vh;
+      max-width: 177.78vh; /* 16:9 */
+      background: linear-gradient(160deg, var(--bg-grad-1) 0%, #f0fdf4 52%, var(--bg-grad-2) 100%);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 4px solid #38bdf8;
+    }
+
+    @media (max-aspect-ratio: 16/9) {
+      #app-stage {
+        border-radius: 0;
+        border-width: 2px;
+      }
+    }
+
+    /* Global Top Bar for Audio & Fullscreen */
+    .floating-controls {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      z-index: 100;
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: #ffffff;
+      border: 3px solid var(--primary);
+      color: var(--primary-dark);
+      border-radius: 50px;
+      padding: 8px 16px;
+      font-size: clamp(14px, 1.3vw, 18px);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 0 #bae6fd;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #bae6fd;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 2.2% 3%;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-lg);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25) !important;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      color: #fff;
+      box-shadow: 0 7px 0 #0369a1;
+    }
+
+    .btn-success {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #fff;
+      box-shadow: 0 7px 0 #15803d;
+    }
+
+    .btn-warning {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #1e293b;
+      box-shadow: 0 7px 0 #b45309;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      color: #fff;
+      box-shadow: 0 7px 0 #581c87;
+    }
+
+    .btn-slate {
+      background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+      color: #fff;
+      box-shadow: 0 7px 0 #1e293b;
+    }
+
+    /* ==================== 1. LOGIN SCREEN ==================== */
+    #screen-login {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 4px solid #38bdf8;
+      border-radius: var(--radius-xl);
+      padding: 3% 4%;
+      width: 68%;
+      max-width: 780px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .badge-school {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: clamp(13px, 1.2vw, 17px);
+      padding: 6px 16px;
+      border-radius: 50px;
+      border: 2px solid #7dd3fc;
+      margin-bottom: 10px;
+    }
+
+    .login-title {
+      font-size: clamp(24px, 2.7vw, 40px);
+      color: var(--text-main);
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .login-sub {
+      font-size: clamp(15px, 1.4vw, 20px);
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      font-weight: 600;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: clamp(15px, 1.4vw, 20px);
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: clamp(16px, 1.5vw, 22px);
+      font-weight: 700;
+      border: 3px solid #94a3b8;
+      border-radius: var(--radius-md);
+      outline: none;
+      color: var(--text-main);
+      background: #f8fafc;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.2);
+    }
+
+    .btn-login-submit {
+      width: 100%;
+      padding: 16px 24px;
+      font-size: clamp(18px, 1.8vw, 26px);
+      margin-top: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ==================== 2. DASHBOARD MENU ==================== */
+    #screen-menu {
+      justify-content: center;
+      align-items: center;
+      gap: 2.5%;
+    }
+
+    .menu-header {
+      text-align: center;
+      background: #ffffff;
+      padding: 1.6% 3.5%;
+      border-radius: var(--radius-xl);
+      border: 4px solid #fbbf24;
+      box-shadow: var(--shadow-lg);
+      width: 84%;
+    }
+
+    .welcome-text {
+      font-size: clamp(22px, 2.5vw, 36px);
+      font-weight: 900;
+      color: #0369a1;
+    }
+
+    .student-meta {
+      font-size: clamp(14px, 1.3vw, 19px);
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      width: 84%;
+    }
+
+    .menu-btn-play {
+      grid-column: span 2;
+      padding: 22px;
+      font-size: clamp(22px, 2.3vw, 34px);
+    }
+
+    .menu-btn-sub {
+      padding: 18px 20px;
+      font-size: clamp(16px, 1.5vw, 23px);
+    }
+
+    /* ==================== 3. INFO MODALS / SCREENS ==================== */
+    .info-container {
+      background: #ffffff;
+      border: 4px solid #38bdf8;
+      border-radius: var(--radius-xl);
+      width: 92%;
+      height: 88%;
+      margin: auto;
+      padding: 2.2% 3%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .info-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #e2e8f0;
+      padding-bottom: 12px;
+    }
+
+    .info-title {
+      font-size: clamp(20px, 2.2vw, 32px);
+      font-weight: 900;
+      color: #0369a1;
+    }
+
+    .info-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 4px;
+      font-size: clamp(15px, 1.45vw, 21px);
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .info-box {
+      background: #f0f9ff;
+      border-left: 6px solid #0284c7;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .info-box h3 {
+      color: #0369a1;
+      margin-bottom: 6px;
+      font-size: clamp(17px, 1.6vw, 23px);
+    }
+
+    .tp-list {
+      padding-left: 24px;
+    }
+
+    .tp-list li {
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .guide-card {
+      background: #fefce8;
+      border: 3px solid #facc15;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .guide-icon {
+      font-size: clamp(34px, 3.6vw, 54px);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .guide-card p {
+      font-weight: 700;
+      font-size: clamp(15px, 1.35vw, 19px);
+    }
+
+    .materi-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: #ecfdf5;
+      border: 3px dashed #10b981;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .materi-group {
+      background: #ffffff;
+      border: 2px solid #059669;
+      border-radius: 12px;
+      padding: 10px 16px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .dev-card {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 22px;
+      margin-top: 8px;
+    }
+
+    .dev-avatar {
+      width: 100px;
+      height: 100px;
+      background: #0284c7;
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      flex-shrink: 0;
+      border: 4px solid #bae6fd;
+    }
+
+    .info-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 3px solid #e2e8f0;
+    }
+
+    .btn-nav {
+      padding: 12px 24px;
+      font-size: clamp(16px, 1.5vw, 21px);
+    }
+
+    /* ==================== 4. GAME ARENA (KINESTHETIC KANTONG HITUNG) ==================== */
+    #screen-game {
+      padding: 1.4% 2.2%;
+      gap: 1.4%;
+    }
+
+    /* HUD */
+    .hud-bar {
+      background: #ffffff;
+      border: 3px solid #38bdf8;
+      border-radius: 16px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      padding-right: 210px;
+    }
+
+    .hud-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: clamp(14px, 1.3vw, 19px);
+      color: var(--text-main);
+    }
+
+    .hud-pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 4px 12px;
+      border-radius: 50px;
+      border: 2px solid #7dd3fc;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      max-width: 240px;
+      height: 18px;
+      background: #e2e8f0;
+      border-radius: 50px;
+      overflow: hidden;
+      border: 2px solid #94a3b8;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      transition: width 0.35s ease;
+    }
+
+    /* Main Arena Grid */
+    .arena-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr 0.9fr;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .panel-box {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 4px solid #cbd5e1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-title {
+      font-size: clamp(15px, 1.35vw, 20px);
+      font-weight: 900;
+      text-align: center;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Left Panel: Two Concrete Item Groups */
+    .groups-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .source-group {
+      border: 3px dashed #0284c7;
+      background: #f0f9ff;
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 44%;
+    }
+
+    .source-group.group-b {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .group-label {
+      font-size: clamp(14px, 1.3vw, 19px);
+      font-weight: 900;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .num-badge {
+      background: #0284c7;
+      color: #fff;
+      padding: 2px 12px;
+      border-radius: 10px;
+      font-size: clamp(16px, 1.5vw, 22px);
+    }
+
+    .group-b .num-badge {
+      background: #d97706;
+    }
+
+    .tokens-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* Draggable / Tappable Concrete Item */
+    .concrete-item {
+      width: clamp(38px, 3.6vw, 54px);
+      height: clamp(38px, 3.6vw, 54px);
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 4px 0 #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(22px, 2.2vw, 32px);
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+      position: relative;
+      z-index: 10;
+    }
+
+    .concrete-item.group-b-item {
+      border-color: #fbbf24;
+      box-shadow: 0 4px 0 #d97706;
+    }
+
+    .concrete-item:active {
+      cursor: grabbing;
+      transform: scale(1.12);
+    }
+
+    .concrete-item.placed {
+      opacity: 0.25;
+      pointer-events: none;
+      transform: scale(0.85);
+    }
+
+    .dragging-clone {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.25);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Center Panel: Kantong Hitung Dropzone */
+    .pocket-panel {
+      border-color: #16a34a;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    }
+
+    .equation-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: clamp(20px, 2.2vw, 32px);
+      font-weight: 900;
+    }
+
+    .eq-slot {
+      background: #334155;
+      border: 3px dashed #94a3b8;
+      color: #fde047;
+      min-width: 54px;
+      padding: 2px 12px;
+      border-radius: 10px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .eq-slot.filled {
+      background: #16a34a;
+      border-style: solid;
+      border-color: #86efac;
+      color: #ffffff;
+    }
+
+    /* Kantong Hitung Visual Bag */
+    .kantong-dropzone {
+      flex: 1;
+      margin: 10px 4px 4px 4px;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border: 5px dashed #d97706;
+      border-radius: 22px 22px 46px 46px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kantong-dropzone.drag-over {
+      transform: scale(1.02);
+      background: #dcfce7;
+      border-color: #16a34a;
+      border-style: solid;
+    }
+
+    .kantong-dropzone.complete-bag {
+      border-style: solid;
+      border-color: #16a34a;
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+    }
+
+    .kantong-header-tag {
+      background: #b45309;
+      color: #fff;
+      font-weight: 800;
+      font-size: clamp(13px, 1.2vw, 17px);
+      padding: 4px 14px;
+      border-radius: 50px;
+      margin-bottom: 8px;
+    }
+
+    .kantong-items-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 4px;
+    }
+
+    .bag-token {
+      width: clamp(36px, 3.3vw, 48px);
+      height: clamp(36px, 3.3vw, 48px);
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #16a34a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(20px, 2vw, 28px);
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .bag-token .count-tag {
+      position: absolute;
+      bottom: -6px;
+      right: -6px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.3); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Right Panel: Number Token Drag/Tap to Answer */
+    .answer-panel {
+      border-color: #a855f7;
+      background: #faf5ff;
+    }
+
+    .instruction-chip {
+      background: #f3e8ff;
+      border: 2px solid #c084fc;
+      color: #581c87;
+      font-weight: 800;
+      font-size: clamp(13px, 1.2vw, 17px);
+      padding: 8px 10px;
+      border-radius: 12px;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .number-tokens-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 8px 0;
+      flex: 1;
+      align-content: center;
+    }
+
+    .num-token-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f3e8ff 100%);
+      border: 3px solid #9333ea;
+      box-shadow: 0 5px 0 #6b21a8;
+      border-radius: 16px;
+      padding: 10px 6px;
+      font-size: clamp(22px, 2.2vw, 32px);
+      font-weight: 900;
+      color: #4c1d95;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .num-token-card.locked {
+      opacity: 0.45;
+      filter: grayscale(0.6);
+      cursor: not-allowed;
+    }
+
+    .num-token-card:not(.locked):active {
+      transform: scale(1.08);
+    }
+
+    .btn-next-round {
+      width: 100%;
+      padding: 12px;
+      font-size: clamp(16px, 1.45vw, 21px);
+      display: none;
+    }
+
+    .btn-next-round.visible {
+      display: flex;
+      animation: bounceIn 0.35s ease;
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.8); }
+      60% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    /* Toast Feedback Banner */
+    .feedback-banner {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 26px;
+      border-radius: 50px;
+      font-size: clamp(15px, 1.45vw, 21px);
+      font-weight: 800;
+      z-index: 90;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      white-space: nowrap;
+      border: 3px solid #38bdf8;
+    }
+
+    .feedback-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .feedback-banner.good {
+      background: #15803d;
+      border-color: #86efac;
+    }
+
+    .feedback-banner.warn {
+      background: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    /* ==================== 5. RESULT / REKAP SCREEN ==================== */
+    #screen-result {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .result-card {
+      background: #ffffff;
+      border: 5px solid #fbbf24;
+      border-radius: var(--radius-xl);
+      width: 82%;
+      max-width: 920px;
+      padding: 2.5% 3.5%;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .result-stars {
+      font-size: clamp(38px, 4vw, 60px);
+      margin-bottom: 6px;
+    }
+
+    .result-title {
+      font-size: clamp(24px, 2.6vw, 38px);
+      font-weight: 900;
+      color: #0369a1;
+      margin-bottom: 4px;
+    }
+
+    .result-student {
+      font-size: clamp(16px, 1.5vw, 22px);
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px 8px;
+    }
+
+    .stat-box.score-box {
+      background: #eff6ff;
+      border-color: #3b82f6;
+    }
+
+    .stat-box.correct-box {
+      background: #f0fdf4;
+      border-color: #22c55e;
+    }
+
+    .stat-box.wrong-box {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .stat-val {
+      font-size: clamp(24px, 2.6vw, 38px);
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .stat-lbl {
+      font-size: clamp(13px, 1.2vw, 17px);
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .summary-sentence {
+      background: #fefce8;
+      border: 3px solid #facc15;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: clamp(16px, 1.55vw, 22px);
+      font-weight: 800;
+      color: #854d0e;
+      margin-bottom: 20px;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .result-actions .btn {
+      padding: 14px 28px;
+      font-size: clamp(16px, 1.5vw, 22px);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-stage">
+    <div class="floating-controls">
+      <button id="btn-audio" class="icon-btn" title="Suara Hidup/Mati">🔊 Suara: ON</button>
+      <button id="btn-fullscreen" class="icon-btn" title="Layar Penuh">⛶ Layar Penuh</button>
+    </div>
+
+    <!-- 1. HALAMAN LOGIN / IDENTITAS -->
+    <section id="screen-login" class="screen active">
+      <div class="login-card">
+        <div class="badge-school">🏫 SLBN 1 BULUKUMBA • MATEMATIKA KELAS 3 FASE B SLB</div>
+        <h1 class="login-title">🎒 Kantong Hitung Penjumlahan 1–20</h1>
+        <p class="login-sub">Belajar Menggabungkan & Menghitung Benda Konkret Secara Interaktif</p>
+
+        <div class="form-group">
+          <label for="input-name">👤 Nama Lengkap Siswa</label>
+          <input type="text" id="input-name" class="form-input" placeholder="Ketik nama siswa di sini..." autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <label for="input-class">🏷️ Kelas / No. Absen</label>
+          <input type="text" id="input-class" class="form-input" placeholder="Contoh: Kelas 3 SDLB / Absen 01" autocomplete="off" />
+        </div>
+
+        <button id="btn-login" class="btn btn-success btn-login-submit">🚀 MASUK KE GAME</button>
+      </div>
+    </section>
+
+    <!-- 2. DASHBOARD MENU UTAMA -->
+    <section id="screen-menu" class="screen">
+      <div class="menu-header">
+        <h2 id="greeting-text" class="welcome-text">Selamat Datang, Siswa Hebat!</h2>
+        <p id="greeting-sub" class="student-meta">Kelas 3 Fase B SLB • Kantong Hitung Penjumlahan 1–20</p>
+      </div>
+
+      <div class="menu-grid">
+        <button id="btn-start-game" class="btn btn-success menu-btn-play">🎮 MULAI BERMAIN SEKARANG</button>
+        <button class="btn btn-primary menu-btn-sub" data-target="screen-cp">🎯 Pendahuluan & CP–TP</button>
+        <button class="btn btn-warning menu-btn-sub" data-target="screen-guide">🖐️ Petunjuk Permainan</button>
+        <button class="btn btn-purple menu-btn-sub" data-target="screen-materi">📚 Materi Pembelajaran</button>
+        <button class="btn btn-slate menu-btn-sub" data-target="screen-dev">👩‍🏫 Info Pengembang</button>
+      </div>
+    </section>
+
+    <!-- 3A. PENDAHULUAN & CP-TP -->
+    <section id="screen-cp" class="screen">
+      <div class="info-container">
+        <div class="info-header">
+          <h2 class="info-title">🎯 Pendahuluan, Capaian & Tujuan Pembelajaran</h2>
+          <span class="badge-school" style="margin:0;">Matematika Kelas 3 Fase B SLB</span>
+        </div>
+        <div class="info-body">
+          <div class="info-box">
+            <h3>📌 Pendahuluan</h3>
+            <p>
+              Media <strong>Kantong Hitung Penjumlahan 1–20</strong> dirancang khusus untuk membantu peserta didik memahami konsep dasar penjumlahan secara visual dan kinestetik melalui kegiatan mengelompokkan serta menggabungkan benda-benda konkret di sekitar kita.
+            </p>
+          </div>
+          <div class="info-box">
+            <h3>🏆 Capaian Pembelajaran (CP)</h3>
+            <p><strong>Peserta didik dapat menghitung hasil penjumlahan dua bilangan sampai dengan 20 dengan benda konkret.</strong></p>
+          </div>
+          <div class="info-box">
+            <h3>✅ Tujuan Pembelajaran (TP)</h3>
+            <ol class="tp-list">
+              <li>Peserta didik dapat mengenal konsep penjumlahan melalui benda konkret.</li>
+              <li>Peserta didik dapat mengelompokkan dua kumpulan benda konkret sesuai dengan bilangan yang diberikan.</li>
+              <li>Peserta didik dapat melakukan penjumlahan dua bilangan menggunakan benda konkret dengan hasil maksimal 20.</li>
+              <li>Peserta didik dapat menyebutkan hasil penjumlahan dua bilangan sampai dengan 20 dengan benar.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="info-footer">
+          <button class="btn btn-slate btn-nav" data-target="screen-menu">⬅ Kembali ke Menu</button>
+          <button id="btn-play-from-cp" class="btn btn-success btn-nav">🎮 Mulai Bermain</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3B. PETUNJUK PERMAINAN -->
+    <section id="screen-guide" class="screen">
+      <div class="info-container">
+        <div class="info-header">
+          <h2 class="info-title">🖐️ Petunjuk Permainan (Cara Bermain)</h2>
+        </div>
+        <div class="info-body">
+          <p style="font-weight:700; margin-bottom:10px;">
+            Ikuti 3 langkah mudah berikut menggunakan sentuhan jari di layar atau klik/seret menggunakan mouse:
+          </p>
+          <div class="guide-steps">
+            <div class="guide-card">
+              <span class="guide-icon">👆➡️🎒</span>
+              <p>1. Seret (atau ketuk) semua benda dari <strong>Kelompok 1</strong> dan <strong>Kelompok 2</strong> ke dalam <strong>Kantong Hitung</strong>.</p>
+            </div>
+            <div class="guide-card">
+              <span class="guide-icon">🔢👀</span>
+              <p>2. Hitung seluruh benda yang sudah bergabung di dalam <strong>Kantong Hitung</strong> secara perlahan.</p>
+            </div>
+            <div class="guide-card">
+              <span class="guide-icon">🏷️➡️🟰</span>
+              <p>3. Seret (atau ketuk) <strong>Kartu Angka Hasil</strong> ke kotak tanda tanya (<strong>?</strong>) untuk menyelesaikan soal!</p>
+            </div>
+          </div>
+        </div>
+        <div class="info-footer">
+          <button class="btn btn-slate btn-nav" data-target="screen-menu">⬅ Kembali ke Menu</button>
+          <button id="btn-play-from-guide" class="btn btn-success btn-nav">🎮 Mulai Bermain</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3C. MATERI PEMBELAJARAN -->
+    <section id="screen-materi" class="screen">
+      <div class="info-container">
+        <div class="info-header">
+          <h2 class="info-title">📚 Materi Pembelajaran: Penjumlahan Benda Konkret</h2>
+        </div>
+        <div class="info-body">
+          <div class="info-box">
+            <h3>1. Apa itu Penjumlahan (+)?</h3>
+            <p>
+              <strong>Penjumlahan</strong> artinya <strong>menggabungkan</strong> dua kelompok benda menjadi satu kelompok besar sehingga jumlahnya bertambah banyak. Tanda penjumlahan ditulis <strong>+</strong> (dibaca <em>tambah</em>) dan hasilnya ditunjukkan setelah tanda <strong>=</strong> (dibaca <em>sama dengan</em>).
+            </p>
+          </div>
+
+          <div class="materi-visual">
+            <div class="materi-group">
+              <div>Kelompok 1 (4 Apel)</div>
+              <div style="font-size: 28px; margin-top:4px;">🍎 🍎 🍎 🍎</div>
+            </div>
+            <div style="font-size: 32px; font-weight: 900; color:#0284c7;">+</div>
+            <div class="materi-group">
+              <div>Kelompok 2 (3 Apel)</div>
+              <div style="font-size: 28px; margin-top:4px;">🍎 🍎 🍎</div>
+            </div>
+            <div style="font-size: 32px; font-weight: 900; color:#16a34a;">=</div>
+            <div class="materi-group" style="background:#dcfce7;">
+              <div>Gabungan di Kantong (7 Apel)</div>
+              <div style="font-size: 26px; margin-top:4px;">🍎🍎🍎🍎🍎🍎🍎</div>
+            </div>
+          </div>
+
+          <div class="info-box" style="margin-bottom:0;">
+            <h3>2. Langkah Menghitung dengan Kantong Hitung</h3>
+            <p>
+              • Siapkan benda kelompok pertama sesuai angkanya, masukkan ke kantong.<br />
+              • Siapkan benda kelompok kedua sesuai angkanya, masukkan ke kantong yang sama.<br />
+              • Hitung semua benda di dalam kantong satu per satu (1, 2, 3, ... sampai selesai, maksimal 20).
+            </p>
+          </div>
+        </div>
+        <div class="info-footer">
+          <button class="btn btn-slate btn-nav" data-target="screen-menu">⬅ Kembali ke Menu</button>
+          <button id="btn-play-from-materi" class="btn btn-success btn-nav">🎮 Mulai Bermain</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D. INFO PENGEMBANG -->
+    <section id="screen-dev" class="screen">
+      <div class="info-container">
+        <div class="info-header">
+          <h2 class="info-title">👩‍🏫 Informasi Pengembang Media</h2>
+        </div>
+        <div class="info-body">
+          <div class="dev-card">
+            <div class="dev-avatar">👩‍🏫</div>
+            <div>
+              <h3 style="font-size: clamp(20px, 2vw, 28px); color:#0f172a; margin-bottom:6px;">
+                ANDI NURWAHIDAH, S.Pd., Gr.
+              </h3>
+              <p style="font-weight:800; color:#0284c7; margin-bottom:8px;">
+                🏫 Instansi: SLBN 1 BULUKUMBA
+              </p>
+              <p style="color:#334155; font-weight:600;">
+                <strong>Peran:</strong> Guru Kelas / Pengembang Media Pembelajaran Digital Interaktif<br />
+                <strong>Sasaran:</strong> Peserta Didik Kelas 3 Fase B SLB (Mata Pelajaran Matematika — Penjumlahan Bilangan 1–20 dengan Benda Konkret).
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="info-footer">
+          <button class="btn btn-slate btn-nav" data-target="screen-menu">⬅ Kembali ke Menu</button>
+          <button id="btn-play-from-dev" class="btn btn-success btn-nav">🎮 Mulai Bermain</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GAME ARENA -->
+    <section id="screen-game" class="screen">
+      <div class="hud-bar">
+        <div class="hud-item">
+          <span>👤</span>
+          <span id="hud-player" class="hud-pill">Siswa</span>
+        </div>
+        <div class="hud-item">
+          <span>Soal:</span>
+          <span id="hud-round" class="hud-pill">1 / 10</span>
+        </div>
+        <div class="progress-wrap" title="Progres Permainan">
+          <div id="hud-progress" class="progress-fill"></div>
+        </div>
+        <div class="hud-item">
+          <span>Skor:</span>
+          <span id="hud-score" class="hud-pill" style="background:#fef9c3; border-color:#facc15; color:#854d0e;">0</span>
+        </div>
+        <div class="hud-item">
+          <span id="hud-stars">⭐ 0</span>
+        </div>
+      </div>
+
+      <div class="arena-workspace">
+        <div class="panel-box">
+          <div class="panel-title">1️⃣ Ambil Benda Konkret</div>
+          <div class="groups-container">
+            <div class="source-group group-a">
+              <div class="group-label">
+                <span>Kelompok Pertama:</span>
+                <span id="lbl-num-a" class="num-badge">3</span>
+              </div>
+              <div id="tray-a" class="tokens-tray"></div>
+            </div>
+
+            <div class="source-group group-b">
+              <div class="group-label">
+                <span>Kelompok Kedua:</span>
+                <span id="lbl-num-b" class="num-badge">2</span>
+              </div>
+              <div id="tray-b" class="tokens-tray"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box pocket-panel">
+          <div class="equation-banner">
+            <span id="eq-a">3</span>
+            <span>+</span>
+            <span id="eq-b">2</span>
+            <span>=</span>
+            <span id="eq-result-slot" class="eq-slot">?</span>
+          </div>
+
+          <div id="kantong-dropzone" class="kantong-dropzone">
+            <div id="kantong-status" class="kantong-header-tag">
+              🎒 KANTONG HITUNG (Isi: 0 Benda)
+            </div>
+            <div id="kantong-items" class="kantong-items-area"></div>
+          </div>
+        </div>
+
+        <div class="panel-box answer-panel">
+          <div class="panel-title" style="background:#f3e8ff; color:#581c87;">2️⃣ Pasang Hasil Hitung</div>
+          <div id="step-instruction" class="instruction-chip">
+            Langkah 1: Seret atau ketuk semua benda ke dalam Kantong Hitung!
+          </div>
+
+          <div id="number-options-grid" class="number-tokens-grid"></div>
+
+          <button id="btn-next-round" class="btn btn-success btn-next-round">
+            Ronde Berikutnya ➡
+          </button>
+        </div>
+      </div>
+
+      <div id="feedback-banner" class="feedback-banner">Pesan Umpan Balik</div>
+    </section>
+
+    <!-- 5. HASIL AKHIR & REKAP -->
+    <section id="screen-result" class="screen">
+      <div class="result-card">
+        <div id="result-stars" class="result-stars">⭐⭐⭐⭐⭐</div>
+        <h2 class="result-title">🎉 Selamat! Permainan Selesai!</h2>
+        <p id="result-student-info" class="result-student">Nama Siswa • Kelas</p>
+
+        <div class="stats-grid">
+          <div class="stat-box score-box">
+            <div id="res-score" class="stat-val" style="color:#1d4ed8;">100</div>
+            <div class="stat-lbl">Skor Akhir</div>
+          </div>
+          <div class="stat-box correct-box">
+            <div id="res-correct" class="stat-val" style="color:#15803d;">10</div>
+            <div class="stat-lbl">Jawaban Benar</div>
+          </div>
+          <div class="stat-box wrong-box">
+            <div id="res-wrong" class="stat-val" style="color:#b91c1c;">0</div>
+            <div class="stat-lbl">Jawaban Salah</div>
+          </div>
+          <div class="stat-box">
+            <div id="res-total" class="stat-val">10</div>
+            <div class="stat-lbl">Total Soal</div>
+          </div>
+        </div>
+
+        <div id="res-summary-text" class="summary-sentence">
+          Hasil Akhir: 0 salah dari 10 soal (10 benar dari 10 soal).
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-replay" class="btn btn-success">🔄 Main Lagi</button>
+          <button id="btn-back-menu" class="btn btn-primary">🏠 Menu Utama</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.15, delay = 0, vol = 0.25) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      click() {
+        this.playTone(520, 'triangle', 0.08, 0, 0.2);
+      }
+
+      dropItem(count) {
+        const baseFreq = 360 + count * 28;
+        this.playTone(baseFreq, 'sine', 0.14, 0, 0.25);
+      }
+
+      bagFull() {
+        this.playTone(523.25, 'triangle', 0.12, 0, 0.25);
+        this.playTone(659.25, 'triangle', 0.12, 0.1, 0.25);
+        this.playTone(783.99, 'triangle', 0.2, 0.2, 0.25);
+      }
+
+      correct() {
+        this.playTone(523.25, 'sine', 0.14, 0, 0.3);
+        this.playTone(659.25, 'sine', 0.14, 0.12, 0.3);
+        this.playTone(783.99, 'sine', 0.14, 0.24, 0.3);
+        this.playTone(1046.5, 'triangle', 0.35, 0.36, 0.35);
+      }
+
+      wrong() {
+        this.playTone(240, 'sawtooth', 0.18, 0, 0.22);
+        this.playTone(185, 'sawtooth', 0.28, 0.16, 0.22);
+      }
+
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.13, 0.26, 0.4, 0.58, 0.74];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'triangle', 0.25, times[i], 0.3);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    const ROUNDS_DATA = [
+      { a: 2, b: 1, icon: '🍎', name: 'Apel' },
+      { a: 3, b: 2, icon: '🍊', name: 'Jeruk' },
+      { a: 4, b: 3, icon: '🍌', name: 'Pisang' },
+      { a: 5, b: 4, icon: '🍓', name: 'Stroberi' },
+      { a: 6, b: 4, icon: '⭐', name: 'Bintang' },
+      { a: 7, b: 5, icon: '🎈', name: 'Balon' },
+      { a: 8, b: 6, icon: '✏️', name: 'Pensil' },
+      { a: 9, b: 7, icon: '🍬', name: 'Permen' },
+      { a: 10, b: 8, icon: '⚽', name: 'Bola' },
+      { a: 11, b: 9, icon: '🧁', name: 'Kue' }
+    ];
+
+    const state = {
+      studentName: '',
+      studentClass: '',
+      currentRound: 0,
+      totalRounds: ROUNDS_DATA.length,
+      score: 0,
+      stars: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      itemsInBag: 0,
+      roundHadWrongAttempt: false,
+      roundSolved: false
+    };
+
+    const screens = document.querySelectorAll('.screen');
+    const feedbackBanner = document.getElementById('feedback-banner');
+    let feedbackTimer = null;
+
+    function showScreen(id) {
+      screens.forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) target.classList.add('active');
+    }
+
+    function showFeedback(text, type = 'info') {
+      feedbackBanner.textContent = text;
+      feedbackBanner.className = 'feedback-banner show';
+      if (type === 'good') feedbackBanner.classList.add('good');
+      if (type === 'warn') feedbackBanner.classList.add('warn');
+
+      clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => {
+        feedbackBanner.classList.remove('show');
+      }, 2800);
+    }
+
+    const btnAudio = document.getElementById('btn-audio');
+    btnAudio.addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      btnAudio.textContent = sfx.enabled ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+      if (sfx.enabled) sfx.click();
+    });
+
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    btnFullscreen.addEventListener('click', () => {
+      sfx.click();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById('btn-login').addEventListener('click', () => {
+      sfx.click();
+      const nameVal = document.getElementById('input-name').value.trim();
+      const classVal = document.getElementById('input-class').value.trim();
+
+      state.studentName = nameVal || 'Siswa Hebat';
+      state.studentClass = classVal || 'Kelas 3 Fase B SLB';
+
+      document.getElementById('greeting-text').textContent = `Selamat Datang, ${state.studentName}!`;
+      document.getElementById('greeting-sub').textContent = `${state.studentClass} • Kantong Hitung Penjumlahan 1–20`;
+      document.getElementById('hud-player').textContent = state.studentName;
+
+      showScreen('screen-menu');
+    });
+
+    document.querySelectorAll('[data-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        showScreen(btn.getAttribute('data-target'));
+      });
+    });
+
+    const startButtons = [
+      'btn-start-game',
+      'btn-play-from-cp',
+      'btn-play-from-guide',
+      'btn-play-from-materi',
+      'btn-play-from-dev',
+      'btn-replay'
+    ];
+
+    startButtons.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', () => {
+          sfx.click();
+          startNewGame();
+        });
+      }
+    });
+
+    document.getElementById('btn-back-menu').addEventListener('click', () => {
+      sfx.click();
+      showScreen('screen-menu');
+    });
+
+    function startNewGame() {
+      state.currentRound = 0;
+      state.score = 0;
+      state.stars = 0;
+      state.correctCount = 0;
+      state.wrongCount = 0;
+      showScreen('screen-game');
+      loadRound(0);
+    }
+
+    function updateHUD() {
+      const roundNum = state.currentRound + 1;
+      document.getElementById('hud-round').textContent = `${roundNum} / ${state.totalRounds}`;
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-stars').textContent = `⭐ ${state.stars}`;
+      const pct = (roundNum / state.totalRounds) * 100;
+      document.getElementById('hud-progress').style.width = `${pct}%`;
+    }
+
+    function loadRound(index) {
+      const data = ROUNDS_DATA[index];
+      const totalNeeded = data.a + data.b;
+
+      state.itemsInBag = 0;
+      state.roundHadWrongAttempt = false;
+      state.roundSolved = false;
+
+      updateHUD();
+
+      document.getElementById('lbl-num-a').textContent = data.a;
+      document.getElementById('lbl-num-b').textContent = data.b;
+      document.getElementById('eq-a').textContent = data.a;
+      document.getElementById('eq-b').textContent = data.b;
+
+      const eqSlot = document.getElementById('eq-result-slot');
+      eqSlot.textContent = '?';
+      eqSlot.classList.remove('filled');
+
+      const dropzone = document.getElementById('kantong-dropzone');
+      dropzone.classList.remove('complete-bag', 'drag-over');
+      document.getElementById('kantong-status').textContent = `🎒 KANTONG HITUNG (Isi: 0 / ${totalNeeded} ${data.name})`;
+      document.getElementById('kantong-items').innerHTML = '';
+
+      document.getElementById('step-instruction').innerHTML =
+        `<strong>Langkah 1:</strong> Seret atau ketuk semua ${data.name} ke dalam <strong>Kantong Hitung</strong>!`;
+      document.getElementById('btn-next-round').classList.remove('visible');
+
+      renderTrayItems('tray-a', data.a, data.icon, false);
+      renderTrayItems('tray-b', data.b, data.icon, true);
+      renderNumberTokens(totalNeeded);
+    }
+
+    function renderTrayItems(containerId, count, icon, isGroupB) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      for (let i = 0; i < count; i++) {
+        const item = document.createElement('div');
+        item.className = 'concrete-item' + (isGroupB ? ' group-b-item' : '');
+        item.textContent = icon;
+        item.dataset.placed = 'false';
+
+        attachItemInteraction(item, icon);
+        container.appendChild(item);
+      }
+    }
+
+    function attachItemInteraction(itemEl, icon) {
+      let startX = 0;
+      let startY = 0;
+      let clone = null;
+      let moved = false;
+
+      const onPointerDown = (e) => {
+        if (itemEl.dataset.placed === 'true' || state.roundSolved) return;
+        e.preventDefault();
+        sfx.init();
+
+        startX = e.clientX;
+        startY = e.clientY;
+        moved = false;
+
+        clone = itemEl.cloneNode(true);
+        clone.classList.add('dragging-clone');
+        clone.style.left = `${startX}px`;
+        clone.style.top = `${startY}px`;
+        document.body.appendChild(clone);
+
+        itemEl.setPointerCapture(e.pointerId);
+      };
+
+      const onPointerMove = (e) => {
+        if (!clone) return;
+        const dx = Math.abs(e.clientX - startX);
+        const dy = Math.abs(e.clientY - startY);
+        if (dx > 6 || dy > 6) moved = true;
+
+        clone.style.left = `${e.clientX}px`;
+        clone.style.top = `${e.clientY}px`;
+
+        const dz = document.getElementById('kantong-dropzone').getBoundingClientRect();
+        const isOver =
+          e.clientX >= dz.left &&
+          e.clientX <= dz.right &&
+          e.clientY >= dz.top &&
+          e.clientY <= dz.bottom;
+
+        document.getElementById('kantong-dropzone').classList.toggle('drag-over', isOver);
+      };
+
+      const onPointerUp = (e) => {
+        if (!clone) return;
+        document.getElementById('kantong-dropzone').classList.remove('drag-over');
+
+        const dz = document.getElementById('kantong-dropzone').getBoundingClientRect();
+        const droppedInside =
+          e.clientX >= dz.left &&
+          e.clientX <= dz.right &&
+          e.clientY >= dz.top &&
+          e.clientY <= dz.bottom;
+
+        clone.remove();
+        clone = null;
+
+        if (droppedInside || !moved) {
+          placeItemIntoBag(itemEl, icon);
+        }
+      };
+
+      itemEl.addEventListener('pointerdown', onPointerDown);
+      itemEl.addEventListener('pointermove', onPointerMove);
+      itemEl.addEventListener('pointerup', onPointerUp);
+      itemEl.addEventListener('pointercancel', () => {
+        if (clone) {
+          clone.remove();
+          clone = null;
+        }
+        document.getElementById('kantong-dropzone').classList.remove('drag-over');
+      });
+    }
+
+    function placeItemIntoBag(itemEl, icon) {
+      if (itemEl.dataset.placed === 'true') return;
+      itemEl.dataset.placed = 'true';
+      itemEl.classList.add('placed');
+
+      state.itemsInBag++;
+      sfx.dropItem(state.itemsInBag);
+
+      const data = ROUNDS_DATA[state.currentRound];
+      const totalNeeded = data.a + data.b;
+
+      const bagArea = document.getElementById('kantong-items');
+      const token = document.createElement('div');
+      token.className = 'bag-token';
+      token.innerHTML = `${icon}<span class="count-tag">${state.itemsInBag}</span>`;
+      token.title = `Benda ke-${state.itemsInBag}`;
+      token.addEventListener('click', () => {
+        sfx.dropItem(parseInt(token.querySelector('.count-tag').textContent, 10));
+      });
+      bagArea.appendChild(token);
+
+      document.getElementById('kantong-status').textContent =
+        `🎒 KANTONG HITUNG (Isi: ${state.itemsInBag} / ${totalNeeded} ${data.name})`;
+
+      if (state.itemsInBag === totalNeeded) {
+        sfx.bagFull();
+        document.getElementById('kantong-dropzone').classList.add('complete-bag');
+        document.getElementById('step-instruction').innerHTML =
+          `<strong>Langkah 2:</strong> Hebat! Sekarang seret atau ketuk <strong>Kartu Angka Hasil</strong> ke kotak <strong>?</strong>`;
+
+        document.querySelectorAll('.num-token-card').forEach(card => {
+          card.classList.remove('locked');
+        });
+        showFeedback(`Bagus! Semua ${totalNeeded} ${data.name} sudah di dalam kantong. Pilih hasil penjumlahannya!`, 'good');
+      }
+    }
+
+    function renderNumberTokens(correctAnswer) {
+      const grid = document.getElementById('number-options-grid');
+      grid.innerHTML = '';
+
+      const optionsSet = new Set([correctAnswer]);
+      const offsets = [-2, -1, 1, 2, 3, -3, 4];
+      for (const off of offsets) {
+        if (optionsSet.size >= 6) break;
+        const candidate = correctAnswer + off;
+        if (candidate >= 1 && candidate <= 20) {
+          optionsSet.add(candidate);
+        }
+      }
+      while (optionsSet.size < 6) {
+        const rnd = Math.floor(Math.random() * 20) + 1;
+        optionsSet.add(rnd);
+      }
+
+      const options = Array.from(optionsSet).sort((x, y) => x - y);
+
+      options.forEach(num => {
+        const card = document.createElement('div');
+        card.className = 'num-token-card locked';
+        card.textContent = num;
+
+        attachNumberInteraction(card, num, correctAnswer);
+        grid.appendChild(card);
+      });
+    }
+
+    function attachNumberInteraction(cardEl, numVal, correctAnswer) {
+      let startX = 0;
+      let startY = 0;
+      let clone = null;
+      let moved = false;
+
+      const onPointerDown = (e) => {
+        if (state.roundSolved) return;
+        const data = ROUNDS_DATA[state.currentRound];
+        const totalNeeded = data.a + data.b;
+
+        if (state.itemsInBag < totalNeeded) {
+          sfx.wrong();
+          showFeedback(`Masukkan dulu semua benda ke Kantong Hitung (${state.itemsInBag}/${totalNeeded})!`, 'warn');
+          return;
+        }
+
+        e.preventDefault();
+        sfx.init();
+        startX = e.clientX;
+        startY = e.clientY;
+        moved = false;
+
+        clone = cardEl.cloneNode(true);
+        clone.classList.add('dragging-clone');
+        clone.style.width = '90px';
+        clone.style.left = `${startX}px`;
+        clone.style.top = `${startY}px`;
+        document.body.appendChild(clone);
+
+        cardEl.setPointerCapture(e.pointerId);
+      };
+
+      const onPointerMove = (e) => {
+        if (!clone) return;
+        if (Math.abs(e.clientX - startX) > 6 || Math.abs(e.clientY - startY) > 6) {
+          moved = true;
+        }
+        clone.style.left = `${e.clientX}px`;
+        clone.style.top = `${e.clientY}px`;
+      };
+
+      const onPointerUp = (e) => {
+        if (!clone) return;
+
+        const slotRect = document.getElementById('eq-result-slot').getBoundingClientRect();
+        const bagRect = document.getElementById('kantong-dropzone').getBoundingClientRect();
+
+        const droppedOnTarget =
+          (e.clientX >= slotRect.left - 30 &&
+            e.clientX <= slotRect.right + 30 &&
+            e.clientY >= slotRect.top - 30 &&
+            e.clientY <= slotRect.bottom + 30) ||
+          (e.clientX >= bagRect.left &&
+            e.clientX <= bagRect.right &&
+            e.clientY >= bagRect.top &&
+            e.clientY <= bagRect.bottom);
+
+        clone.remove();
+        clone = null;
+
+        if (droppedOnTarget || !moved) {
+          evaluateAnswer(cardEl, numVal, correctAnswer);
+        }
+      };
+
+      cardEl.addEventListener('pointerdown', onPointerDown);
+      cardEl.addEventListener('pointermove', onPointerMove);
+      cardEl.addEventListener('pointerup', onPointerUp);
+      cardEl.addEventListener('pointercancel', () => {
+        if (clone) {
+          clone.remove();
+          clone = null;
+        }
+      });
+    }
+
+    function evaluateAnswer(cardEl, chosen, correctAnswer) {
+      if (state.roundSolved) return;
+      const data = ROUNDS_DATA[state.currentRound];
+
+      if (chosen === correctAnswer) {
+        state.roundSolved = true;
+        sfx.correct();
+
+        const eqSlot = document.getElementById('eq-result-slot');
+        eqSlot.textContent = correctAnswer;
+        eqSlot.classList.add('filled');
+
+        if (!state.roundHadWrongAttempt) {
+          state.correctCount++;
+          state.score += 10;
+          state.stars += 1;
+        } else {
+          state.score += 5;
+        }
+
+        updateHUD();
+
+        document.getElementById('step-instruction').innerHTML =
+          `🎉 <strong>BENAR!</strong> ${data.a} + ${data.b} = <strong>${correctAnswer}</strong>`;
+
+        const nextBtn = document.getElementById('btn-next-round');
+        nextBtn.textContent =
+          state.currentRound + 1 < state.totalRounds ? 'Ronde Berikutnya ➡' : 'Lihat Hasil Akhir 🏆';
+        nextBtn.classList.add('visible');
+
+        showFeedback(`Hebat! ${data.a} + ${data.b} = ${correctAnswer} Benar!`, 'good');
+      } else {
+        sfx.wrong();
+        cardEl.classList.add('shake');
+        setTimeout(() => cardEl.classList.remove('shake'), 400);
+
+        if (!state.roundHadWrongAttempt) {
+          state.roundHadWrongAttempt = true;
+          state.wrongCount++;
+        }
+
+        showFeedback(`Belum tepat. Ayo hitung ulang semua ${data.name} di dalam Kantong Hitung!`, 'warn');
+      }
+    }
+
+    document.getElementById('btn-next-round').addEventListener('click', () => {
+      sfx.click();
+      if (state.currentRound + 1 < state.totalRounds) {
+        state.currentRound++;
+        loadRound(state.currentRound);
+      } else {
+        showFinalResult();
+      }
+    });
+
+    function showFinalResult() {
+      sfx.victory();
+      showScreen('screen-result');
+
+      document.getElementById('result-student-info').textContent =
+        `${state.studentName} • ${state.studentClass}`;
+
+      document.getElementById('res-score').textContent = state.score;
+      document.getElementById('res-correct').textContent = state.correctCount;
+      document.getElementById('res-wrong').textContent = state.wrongCount;
+      document.getElementById('res-total').textContent = state.totalRounds;
+
+      document.getElementById('res-summary-text').textContent =
+        `Hasil Akhir: ${state.wrongCount} salah dari ${state.totalRounds} soal (${state.correctCount} benar dari ${state.totalRounds} soal).`;
+
+      let starDisplay = '⭐';
+      if (state.correctCount >= 9) starDisplay = '⭐⭐⭐⭐⭐';
+      else if (state.correctCount >= 7) starDisplay = '⭐⭐⭐⭐';
+      else if (state.correctCount >= 5) starDisplay = '⭐⭐⭐';
+      else if (state.correctCount >= 3) starDisplay = '⭐⭐';
+
+      document.getElementById('result-stars').textContent = starDisplay;
+    }
+  </script>
+</body>
+</html>
